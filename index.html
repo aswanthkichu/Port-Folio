@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic page metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- PLACEHOLDER: Replace with your full name -->
+    <title>Aswanth Krishna | Student Portfolio</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Tailwind theme tokens used throughout this portfolio -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coal: '#0b090a',
+                        wine: '#8f1127',
+                        ember: '#ef233c'
+                    },
+                    fontFamily: {
+                        display: ['Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Small custom styles for the background, glass effect, and animations -->
+    <style>
+        /* Enables smooth movement when navigation links jump to a section. */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Provides the site's base dark background. */
+        body {
+            background: #0b090a;
+        }
+
+        /* Reusable translucent card effect. */
+        .glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        /* Fixed red glow and subtle grid pattern behind all page content. */
+        .mesh {
+            background-image:
+                radial-gradient(circle at 18% 14%, rgba(143, 17, 39, .38), transparent 26rem),
+                radial-gradient(circle at 86% 38%, rgba(239, 35, 60, .18), transparent 24rem),
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: auto, auto, 48px 48px, 48px 48px;
+        }
+
+        /* Initial hidden state for elements revealed while scrolling. */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity .8s cubic-bezier(.16, 1, .3, 1), transform .8s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        /* Applied by JavaScript once a section enters the viewport. */
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Delays later cards slightly for a staggered reveal animation. */
+        .reveal:nth-child(2) {
+            transition-delay: .12s;
+        }
+
+        .reveal:nth-child(3) {
+            transition-delay: .22s;
+        }
+
+        /* Adds an elevated interaction state to project cards. */
+        .hover-card {
+            transition: transform .35s ease, border-color .35s ease, background .35s ease;
+        }
+
+        .hover-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(239, 35, 60, .55);
+            background: rgba(143, 17, 39, .18);
+        }
+
+        /* Shared elevated hover effect for statistics, information, and education cards. */
+        .interactive-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease, border-color .35s ease, background .35s ease;
+        }
+
+        /* Soft red highlight that travels over interactive cards on hover. */
+        .interactive-card::before {
+            position: absolute;
+            inset: 0;
+            content: '';
+            background: linear-gradient(115deg, transparent 25%, rgba(239, 35, 60, .12), transparent 70%);
+            transform: translateX(-110%);
+            transition: transform .7s ease;
+            pointer-events: none;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(239, 35, 60, .5);
+            background: rgba(143, 17, 39, .16);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .28), 0 0 28px rgba(239, 35, 60, .12);
+        }
+
+        .interactive-card:hover::before {
+            transform: translateX(110%);
+        }
+
+        /* Shared button motion and red glow. */
+        .button-hover {
+            transition: transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+        }
+
+        .button-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(239, 35, 60, .28);
+        }
+
+        .button-hover:active {
+            transform: translateY(0) scale(.97);
+        }
+
+        /* Underline animation for text navigation and social links. */
+        .link-hover {
+            position: relative;
+            transition: color .25s ease;
+        }
+
+        .link-hover::after {
+            position: absolute;
+            right: 0;
+            bottom: -5px;
+            left: 0;
+            height: 1px;
+            content: '';
+            background: #ef233c;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform .3s ease;
+        }
+
+        .link-hover:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Smooth, accessible hover and focus states for all form fields. */
+        .form-field {
+            transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+        }
+
+        .form-field:hover {
+            border-color: rgba(239, 35, 60, .45);
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .form-field:focus {
+            transform: translateY(-2px);
+            border-color: #ef233c;
+            box-shadow: 0 0 0 4px rgba(239, 35, 60, .13);
+        }
+
+        /* Makes the profile image respond with a gentle zoom and warm tint. */
+        .portrait-card {
+            transition: transform .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s ease;
+        }
+
+        .portrait-card img {
+            transition: transform .6s cubic-bezier(.16, 1, .3, 1), filter .4s ease;
+        }
+
+        .portrait-card:hover {
+            transform: translateY(-8px) rotate(1deg);
+            box-shadow: 0 22px 45px rgba(0, 0, 0, .36), 0 0 34px rgba(239, 35, 60, .16);
+        }
+
+        .portrait-card:hover img {
+            transform: scale(1.06);
+            filter: grayscale(0%);
+        }
+
+        /* Keeps the page accessible for visitors who prefer reduced motion. */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<!-- Main dark red portfolio page -->
+<body class="min-h-screen overflow-x-hidden bg-coal text-white selection:bg-ember selection:text-white">
+    <!-- Decorative background layer; it does not receive mouse clicks. -->
+    <div class="mesh pointer-events-none fixed inset-0 -z-10"></div>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav class="mx-auto mt-5 flex w-[calc(100%-2rem)] max-w-6xl items-center justify-between rounded-2xl px-5 py-3 glass sm:px-7">
+        <!-- PLACEHOLDER: Replace logo initials. -->
+        <a href="#home" class="font-display text-xl font-bold tracking-tight">
+            AK<span class="text-ember">.</span>
+        </a>
+
+        <!-- Desktop navigation links. -->
+        <div class="hidden gap-7 text-sm text-zinc-300 md:flex">
+            <a href="#about" class="link-hover hover:text-ember">Profile</a>
+            <a href="#projects" class="link-hover hover:text-ember">Projects</a>
+            <a href="#education" class="link-hover hover:text-ember">Education</a>
+            <a href="#contact" class="link-hover hover:text-ember">Contact</a>
+        </div>
+
+        <!-- PLACEHOLDER: Replace email address. -->
+        <a href="mailto:aswanthkrishnas.official@gmail.com" class="button-hover rounded-xl bg-ember px-4 py-2 text-xs font-bold hover:bg-red-500">
+            Hire me
+        </a>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="home" class="mx-auto max-w-6xl px-4 sm:px-6">
+        <!-- ==================== HERO ==================== -->
+        <section class="grid min-h-[78vh] items-center gap-12 py-20 lg:grid-cols-[1.25fr_.75fr]">
+            <!-- Hero copy and calls to action. -->
+            <div class="reveal">
+                <!-- PLACEHOLDER: Replace job-seeking status. -->
+                <p class="mb-6 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-red-100 glass">
+                    <span class="h-2 w-2 animate-pulse rounded-full bg-ember"></span>
+                    Open to internships &amp; entry-level roles
+                </p>
+
+                <!-- PLACEHOLDER: Replace degree and target job role. -->
+                <p class="mb-4 text-sm font-semibold uppercase tracking-[.22em] text-red-300">
+                    Computer Application Student · Python Developer
+                </p>
+
+                <!-- Main professional headline. -->
+                <h1 class="max-w-3xl font-display text-4xl font-bold leading-[.90] tracking-tight sm:text-7xl">
+                    Turning ideas into powerful experiences through <span class="italic text-ember">code</span> and <span class="italic text-ember">design. </span>
+                </h1>
+
+                <!-- PLACEHOLDER: Replace professional summary. -->
+                <p class="mt-7 max-w-2xl text-base leading-8 text-zinc-300 sm:text-lg">
+                    Hi, I'm <strong class="text-white">Aswanth Krishna</strong>—a final-year student focused on turning complex ideas into clean, accessible web experiences. I am seeking a junior frontend developer or software engineer role where I can learn fast and contribute from day one.
+                </p>
+
+                <!-- Project and resume call-to-action buttons. -->
+                <div class="mt-9 flex flex-wrap gap-3">
+                    <a href="#projects" class="button-hover rounded-xl bg-ember px-5 py-3 text-sm font-bold hover:bg-red-500">
+                        View projects
+                    </a>
+
+                    <!-- Downloads the résumé PDF stored alongside this portfolio page. -->
+                    <a href="Aswanth%20Krishna%20S%20Reume.pdf" download="Aswanth Krishna S Reume.pdf" class="button-hover rounded-xl px-5 py-3 text-sm font-bold text-zinc-100 glass hover:bg-white/10">
+                        Download resume
+                    </a>
+                </div>
+            </div>
+
+            <!-- Portrait card. -->
+            <div class="reveal relative mx-auto w-full max-w-sm">
+                <!-- Decorative red glow behind the portrait. -->
+                <div class="absolute -inset-6 -z-10 rounded-full bg-wine/50 blur-3xl"></div>
+                <div class="portrait-card overflow-hidden rounded-[2rem] p-3 glass">
+                    <!-- PLACEHOLDER: Replace portrait image URL and alt text. -->
+                    <img src ="IMG_4874.PNG" alt="Aswanth portrait placeholder">
+                </div>
+
+                <!-- PLACEHOLDER: Replace graduation date and degree. -->
+                <div class="absolute -bottom-4 -left-5 rounded-2xl px-4 py-3 glass">
+                    <p class="text-lg font-bold">Student</p>
+                    <p class="text-xs text-zinc-400">Bachelor of Computer Applications</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== QUICK STATISTICS ==================== -->
+        <!-- PLACEHOLDER: Replace all statistics with your own achievements. -->
+        <section class="reveal grid gap-4 pb-10 sm:grid-cols-3">
+            <div class="interactive-card rounded-2xl p-5 glass">
+                <p class="text-3xl font-bold">08<span class="text-ember">+</span></p>
+                <p class="mt-1 text-sm text-zinc-400">Academic &amp; personal projects</p>
+            </div>
+            <div class="interactive-card rounded-2xl p-5 glass">
+                <p class="text-3xl font-bold">03</p>
+                <p class="mt-1 text-sm text-zinc-400">Technical certifications</p>
+            </div>
+            <div class="interactive-card rounded-2xl p-5 glass">
+                <p class="text-3xl font-bold">7.9<span class="text-ember">/10</span></p>
+                <p class="mt-1 text-sm text-zinc-400">Current CGPA</p>
+            </div>
+        </section>
+
+        <!-- ==================== PROFESSIONAL PROFILE ==================== -->
+        <section id="about" class="scroll-mt-16 py-20">
+            <div class="reveal interactive-card grid gap-10 rounded-3xl p-7 glass md:grid-cols-2 md:p-10">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-[.2em] text-red-300">Profile</p>
+
+                    <!-- PLACEHOLDER: Replace profile heading. -->
+                    <h2 class="mt-3 font-display text-4xl font-bold">A student with a builder's mindset.</h2>
+                </div>
+
+                <div>
+                    <!-- PLACEHOLDER: Replace this profile description and details. -->
+                    <p class="leading-7 text-zinc-300">
+                        My coursework gave me strong foundations in python , databases, and web development. Outside class, I build responsive interfaces and small full-stack applications to keep sharpening my practical skills.
+                    </p>
+
+                    <!-- Student information list. -->
+                    <dl class="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 text-sm">
+                        <div>
+                            <dt class="text-zinc-500">Location</dt>
+                            <dd class="mt-1 font-semibold">Kerala, India</dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500">Languages</dt>
+                            <dd class="mt-1 font-semibold">English, Malayalam</dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500">Expected graduation</dt>
+                            <dd class="mt-1 font-semibold">May 2026</dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500">Preferred roles</dt>
+                            <dd class="mt-1 font-semibold">Frontend Developer <br>Python Developer</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PROJECTS ==================== -->
+        <section id="projects" class="scroll-mt-16 py-16">
+            <div class="reveal mb-9">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-red-300">02 / Selected projects</p>
+                <h2 class="mt-2 font-display text-4xl font-bold">Work that shows how I think.</h2>
+            </div>
+
+            <div class="grid gap-5 md:grid-cols-2">
+                <!-- PLACEHOLDER PROJECT 1: Replace link, image, title, technologies and summary. -->
+                <a href="Data%20visual.pdf" target="_blank" rel="noopener" class="reveal hover-card group overflow-hidden rounded-3xl glass">
+                    <img
+                        src="https://media.geeksforgeeks.org/wp-content/uploads/20210629202956/DataV.png"
+                        alt="Campus Connect project placeholder"
+                        class="h-60 w-full object-cover transition duration-500 group-hover:scale-105"
+                    >
+                    <div class="p-6">
+                        <p class="text-xs font-bold uppercase tracking-widest text-red-300">Python · Matplotlib ·</p>
+                        <div class="mt-2 flex justify-between">
+                            <h3 class="text-2xl font-bold">Data Visualization in Python
+                            </h3>
+                            <span class="text-ember">↗</span>
+                        </div>
+                        <p class="mt-2 text-sm leading-6 text-zinc-400">A responsive student community platform designed to make campus events easier to discover.</p>
+                    </div>
+                </a>
+
+                <!-- PLACEHOLDER PROJECT 2: Replace link, image, title, technologies and summary. -->
+                <a href="https://aswanthkichu.github.io/Nova-e-commerce/" class="reveal hover-card group overflow-hidden rounded-3xl glass">
+                    <img
+                        src="https://planetmediacentre.com/img/inner-page/e-commerce-website.png"
+                        alt="SpendWise project placeholder"
+                        class="h-60 w-full object-cover transition duration-500 group-hover:scale-105"
+                    >
+                    <div class="p-6">
+                        <p class="text-xs font-bold uppercase tracking-widest text-red-300">React · API · Chart.js</p>
+                        <div class="mt-2 flex justify-between">
+                            <h3 class="text-2xl font-bold">E-Commerce</h3>
+                            <span class="text-ember">↗</span>
+                        </div>
+                        <p class="mt-2 text-sm leading-6 text-zinc-400">A personal finance dashboard that turns everyday transactions into clear insights.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ==================== EDUCATION AND SKILLS ==================== -->
+        <section id="education" class="scroll-mt-16 py-20">
+            <div class="reveal">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-red-300">03 / Education &amp; skills</p>
+                <h2 class="mt-2 font-display text-4xl font-bold">Learning with intention.</h2>
+            </div>
+
+            <div class="mt-9 grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+                <!-- PLACEHOLDER: Replace college, program, dates, CGPA and coursework. -->
+                <article class="reveal interactive-card rounded-3xl p-7 glass">
+                    <p class="text-sm text-red-200">2022 — 2026</p>
+                    <h3 class="mt-2 text-xl font-bold">Bachelor of Computer Application</h3>
+                    <p class="mt-2 text-zinc-400">Nehru Arts and Science College · Current CGPA: 7.1 / 10</p>
+                    <div class="mt-7 border-t border-white/10 pt-5">
+                        <p class="font-semibold">Relevant coursework</p>
+                        <p class="mt-2 text-sm leading-6 text-zinc-400">Data Structures · Web Technologies · DBMS · Object-Oriented Programming · Software Engineering</p>
+                    </div>
+                </article>
+
+                <!-- PLACEHOLDER: Replace skills and strengths with your own. -->
+                <article class="reveal interactive-card rounded-3xl p-7 glass">
+                    <h3 class="text-xl font-bold">Technical toolkit</h3>
+                    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <p class="mb-2 text-sm text-zinc-400">Frontend</p>
+                            <p class="text-sm font-semibold">HTML · CSS · Python · Matplotlib</p>
+                        </div>
+                        <div>
+                            <p class="mb-2 text-sm text-zinc-400">Backend &amp; data</p>
+                            <p class="text-sm font-semibold">PHP · Node.js · MySQL · REST APIs</p>
+                        </div>
+                        <div>
+                            <p class="mb-2 text-sm text-zinc-400">Tools</p>
+                            <p class="text-sm font-semibold">Git · GitHub · Figma · VS Code</p>
+                        </div>
+                        <div>
+                            <p class="mb-2 text-sm text-zinc-400">Strengths</p>
+                            <p class="text-sm font-semibold">Problem solving · Teamwork · Communication</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ==================== CONTACT FORM ==================== -->
+        <section id="contact" class="scroll-mt-16 py-20">
+            <!-- Contact section introduction. -->
+            <div class="reveal mx-auto max-w-3xl text-center">
+                <p class="text-sm font-bold uppercase tracking-[.2em] text-red-300">04 / Get in touch</p>
+
+                <!-- PLACEHOLDER: Replace contact heading and text. -->
+                <h2 class="mt-3 font-display text-5xl font-bold">Let's start a conversation.</h2>
+                <p class="mx-auto mt-4 max-w-xl leading-7 text-zinc-400">Whether you have a role, internship, or project in mind, send a message and I'll get back to you soon.</p>
+            </div>
+
+            <!-- PLACEHOLDER: Connect action to a PHP backend or a form service before publishing. -->
+            <form id="contact-form" class="reveal interactive-card mx-auto mt-10 max-w-3xl rounded-3xl p-6 glass sm:p-8" action="contact.php" method="post">
+                <!-- Two-column group for the visitor's contact details. -->
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <!-- Visitor name field. -->
+                    <label class="text-left text-sm font-medium">
+                        Name
+                        <input required name="name" type="text" placeholder="Your full name" class="form-field mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-zinc-600">
+                    </label>
+ 
+                    <!-- Visitor phone number field. -->
+                    <label class="text-left text-sm font-medium">
+                        Phone number
+                        <input required name="phone" type="tel" placeholder="+91 00000 00000" class="form-field mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-zinc-600">
+                    </label>
+
+                    <!-- Visitor email address field. -->
+                    <label class="text-left text-sm font-medium">
+                        Email address
+                        <input required name="email" type="email" placeholder="name@example.com" class="form-field mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-zinc-600">
+                    </label>
+
+                    <!-- Visitor address field. -->
+                    <label class="text-left text-sm font-medium">
+                        Address
+                        <input required name="address" type="text" placeholder="City, State, Country" class="form-field mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-zinc-600">
+                    </label>
+                </div>
+
+                <!-- Visitor message/query field. -->
+                <label class="mt-5 block text-left text-sm font-medium">
+                    Your query
+                    <textarea required name="query" rows="5" placeholder="Tell me how I can help..." class="form-field mt-2 w-full resize-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-zinc-600"></textarea>
+                </label>
+
+                <!-- Sends form data to the form action defined above. -->
+                <button type="submit" class="button-hover mt-6 w-full rounded-xl bg-ember px-5 py-3 text-sm font-bold hover:bg-red-500">
+                    Submit
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mx-auto flex max-w-6xl flex-col gap-4 border-t border-white/10 px-6 py-7 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Copyright and contact links. -->
+        <p>© 2026 Aswanth Krishna. Built for the next opportunity.</p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href="https://wa.me/916235809041" aria-label="WhatsApp: +91 6235809041" class="link-hover inline-flex items-center gap-2 hover:text-ember">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .14 5.36.14 11.94c0 2.1.55 4.15 1.59 5.96L.04 24l6.25-1.64a11.9 11.9 0 0 0 5.79 1.47h.01c6.58 0 11.94-5.36 11.94-11.94a11.86 11.86 0 0 0-3.51-8.41ZM12.09 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.47 4.45-9.92 9.93-9.92a9.86 9.86 0 0 1 7.02 2.91 9.86 9.86 0 0 1 2.9 7.02c0 5.47-4.45 9.92-9.92 9.92Zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.35.2 1.86.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+                </svg>
+                <span>+91 6235809041</span>
+            </a>
+            <a href="mailto:aswanthkrishnas.official@gmail.com" aria-label="Email: aswanthkrishnas.official@gmail.com" class="link-hover inline-flex items-center gap-2 hover:text-ember">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M2 7.5V18a2 2 0 0 0 2 2h3V9.2L2 5.5z"/>
+                    <path fill="#34A853" d="M17 9.2V20h3a2 2 0 0 0 2-2V7.5l-5-2z"/>
+                    <path fill="#FBBC04" d="M2 7.5V5.8A2.8 2.8 0 0 1 6.5 3.6L12 7.8l5.5-4.2A2.8 2.8 0 0 1 22 5.8v1.7l-5 3.8-5-3.8-5 3.8z"/>
+                    <path fill="#EA4335" d="M2 5.8a2.8 2.8 0 0 1 4.5-2.2L12 7.8l5.5-4.2A2.8 2.8 0 0 1 22 5.8v.4l-10 7.6L2 6.2z"/>
+                    <path fill="#C5221F" d="M2 6.2 7 10v10H4a2 2 0 0 1-2-2z"/>
+                    <path fill="#188038" d="M22 6.2 17 10v10h3a2 2 0 0 0 2-2z"/>
+                </svg>
+                <span>aswanthkrishnas.official@gmail.com</span>
+            </a>
+            <a href="https://www.instagram.com/itsmekichuuuu/" aria-label="Instagram: @itsmekichuuuu" class="link-hover inline-flex items-center gap-2 hover:text-ember">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.25-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/>
+                </svg>
+                <span>@itsmekichuuuu</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== FORM SUBMISSION CONFIRMATION POPUP ==================== -->
+    <!-- This modal is displayed after all required contact form fields are valid. -->
+    <div id="confirmation-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirmation-title">
+        <!-- The confirmation card keeps the same glass and red design language. -->
+        <div class="w-full max-w-md rounded-3xl p-7 glass shadow-2xl">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-ember/20 text-2xl text-ember">?</div>
+            <h2 id="confirmation-title" class="mt-5 font-display text-3xl font-bold">Ready to send?</h2>
+            <p class="mt-3 leading-7 text-zinc-300">Please confirm that you would like to submit your message. You can still return and edit your details.</p>
+
+            <!-- Modal actions: cancel returns to the form; confirm submits it. -->
+            <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button id="cancel-submit" type="button" class="button-hover rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-zinc-100 hover:bg-white/10">
+                    Keep editing
+                </button>
+                <button id="confirm-submit" type="button" class="button-hover rounded-xl bg-ember px-5 py-3 text-sm font-bold hover:bg-red-500">
+                    Yes, send message
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reveals elements marked .reveal when they become visible on scroll. -->
+    <script>
+        // Selects every scroll animation target.
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(({ target, isIntersecting }) => {
+                    if (isIntersecting) {
+                        target.classList.add('visible');
+                        observer.unobserve(target);
+                    }
+                });
+            },
+            { threshold: 0.12 }
+        );
+
+        // Finds every animation target and starts observing it.
+        document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
+
+        // Gets the contact form and confirmation popup controls.
+        const contactForm = document.getElementById('contact-form');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const confirmSubmitButton = document.getElementById('confirm-submit');
+        const cancelSubmitButton = document.getElementById('cancel-submit');
+
+        // Opens the popup only after the browser validates all required fields.
+        contactForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            confirmationModal.classList.remove('hidden');
+            confirmationModal.classList.add('flex');
+            confirmSubmitButton.focus();
+        });
+
+        // Returns the visitor to the form without losing entered information.
+        cancelSubmitButton.addEventListener('click', () => {
+            confirmationModal.classList.add('hidden');
+            confirmationModal.classList.remove('flex');
+        });
+
+        // Submits the form after the visitor explicitly confirms their choice.
+        confirmSubmitButton.addEventListener('click', () => {
+            contactForm.submit();
+        });
+
+        // Allows the visitor to close the confirmation popup with the Escape key.
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                confirmationModal.classList.add('hidden');
+                confirmationModal.classList.remove('flex');
+            }
+        });
+    </script>
+</body>
+</html>
